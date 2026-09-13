@@ -39,6 +39,11 @@ class MarketStatisticsTests(TestCase):
         self.assertEqual(statistics['categories'], 1)
         self.assertEqual(statistics['average_price'], 15)
         self.assertEqual(statistics['inventory_units'], 8)
+        self.assertEqual(statistics['in_stock_products'], 2)
+        self.assertEqual(statistics['out_of_stock_products'], 0)
+        self.assertEqual(statistics['category_breakdown'], [
+            {'name': 'Active', 'product_count': 2},
+        ])
 
     def test_statistics_endpoint_returns_json_summary(self):
         response = self.client.get(reverse('market:market_statistics'))

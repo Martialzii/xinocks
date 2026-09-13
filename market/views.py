@@ -24,11 +24,25 @@ def build_market_statistics():
         average_price=Avg('price'),
         inventory_units=Sum('stock'),
     )
+    category_breakdown = list(
+        available_products.values('category__name')
+        .annotate(product_count=Count('id'))
+        .order_by('category__name')
+    )
     return {
         'available_products': available_products.count(),
         'categories': Category.objects.filter(products__available=True).distinct().count(),
         'average_price': summary['average_price'],
         'inventory_units': summary['inventory_units'] or 0,
+        'in_stock_products': available_products.filter(stock__gt=0).count(),
+        'out_of_stock_products': available_products.filter(stock__lte=0).count(),
+        'category_breakdown': [
+            {
+                'name': item['category__name'],
+                'product_count': item['product_count'],
+            }
+            for item in category_breakdown
+        ],
     }
 
 

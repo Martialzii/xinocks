@@ -10,10 +10,20 @@
         <li>{{ market_statistics.available_products }} available products</li>
         <li>{{ market_statistics.categories }} active categories</li>
         <li>{{ market_statistics.inventory_units }} units in stock</li>
+        <li>{{ market_statistics.in_stock_products }} products ready to ship</li>
+        <li>{{ market_statistics.out_of_stock_products }} products out of stock</li>
         {% if market_statistics.average_price is not None %}
             <li>${{ market_statistics.average_price }} average price</li>
         {% endif %}
     </ul>
+    {% if market_statistics.category_breakdown %}
+        <h3>Products by category</h3>
+        <ul>
+            {% for category in market_statistics.category_breakdown %}
+                <li>{{ category.name }}: {{ category.product_count }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
 </section>
 
 {% if categories %}
