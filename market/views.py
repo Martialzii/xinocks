@@ -11,39 +11,11 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import login
 from django.contrib.auth.models import User
-from django.db.models import Avg, Count, Sum
 from django.urls import reverse
 from django.views.decorators.csrf import csrf_exempt
 
 from .models import Category, Product, SubscriptionPlan, UserProfile
-
-
-def build_market_statistics():
-    available_products = Product.objects.filter(available=True)
-    summary = available_products.aggregate(
-        average_price=Avg('price'),
-        inventory_units=Sum('stock'),
-    )
-    category_breakdown = list(
-        available_products.values('category__name')
-        .annotate(product_count=Count('id'))
-        .order_by('category__name')
-    )
-    return {
-        'available_products': available_products.count(),
-        'categories': Category.objects.filter(products__available=True).distinct().count(),
-        'average_price': summary['average_price'],
-        'inventory_units': summary['inventory_units'] or 0,
-        'in_stock_products': available_products.filter(stock__gt=0).count(),
-        'out_of_stock_products': available_products.filter(stock__lte=0).count(),
-        'category_breakdown': [
-            {
-                'name': item['category__name'],
-                'product_count': item['product_count'],
-            }
-            for item in category_breakdown
-        ],
-    }
+from .statistics import build_market_statistics
 
 
 def product_list(request):

@@ -57,6 +57,7 @@ The next build target is `build-experimental` at grade `0.5`. It is organized in
 - Plan variations: define reusable source and plan variation boundaries.
 - Build metadata: expose branch, grade, and readiness information.
 - Experimental builds: validate prototypes without changing the foundation.
+- Market analytics source: keep statistics computation reusable across API and storefront consumers.
 
 The target is accepted when market tests remain green, plan variants remain available through the API, and experimental work stays outside the live storefront.
 
