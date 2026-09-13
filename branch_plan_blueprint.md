@@ -20,6 +20,36 @@ Create a new branch that evolves the current marketplace into a flexible build i
 3. Expose a lightweight API endpoint for plan variants.
 4. Support future extension without breaking the current market flow.
 
+## Branch Expansion Strategy
+This branch remains the foundation layer for future build work. The intent is to keep the marketplace stable while creating a clear branch ladder for expansion without touching the current live experience.
+
+### Branch Ladder
+- foundation-core: preserve and stabilize the current Django marketplace baseline.
+- foundation-extensions: add reusable modules, abstractions, and shared metadata.
+- build-plan-variants: define the source and plan variation layer for future product growth.
+- build-model-grade: introduce version-grade numbering and build maturity tracking.
+- build-experimental: test new product ideas without destabilizing the foundation.
+
+### Model Version Grade Numbering
+Use a lightweight grade number to track maturity and expansion readiness across future branches.
+
+- Grade 0.1: foundation baseline
+- Grade 0.2: source abstraction and planning layer
+- Grade 0.3: API payload and build metadata integration
+- Grade 0.4: reusable extension modules and modular branch structure
+- Grade 0.5: experimental build readiness
+- Grade 1.0: stable production-ready foundation
+
+### Example branch naming
+- foundation-core-v0.1
+- foundation-extensions-v0.2
+- build-plan-variants-v0.3
+- build-model-grade-v0.4
+- build-experimental-v0.5
+
+### Rule
+No functional change to the current storefront is required in this stage. This work is branch-scaffolding and foundational expansion planning only.
+
 ## Repo Work Target: Build Foundation Projects
 This branch should act as a foundation for future build-oriented repo work by organizing the current marketplace into reusable building blocks.
 

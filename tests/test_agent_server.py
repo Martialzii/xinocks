@@ -31,6 +31,11 @@ class AgentServerTests(unittest.TestCase):
         self.assertEqual(payload["agi_build_feature"]["feature_grade"], "advanced")
         self.assertIn("tokenization_response", payload)
         self.assertTrue(payload["tokenization_response"]["when_needed"])
+        self.assertIn("branch_ladder", payload)
+        self.assertIn("model_version_grade", payload)
+        self.assertEqual(payload["model_version_grade"]["current"], "0.4")
+        self.assertEqual(payload["branch_ladder"][0]["name"], "foundation-core")
+        self.assertEqual(payload["branch_ladder"][3]["name"], "build-model-grade")
 
 
 if __name__ == "__main__":

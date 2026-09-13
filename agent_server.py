@@ -29,6 +29,19 @@ def build_branch_plan_payload():
         "concept": "market-and-future-plan-variations",
         "sources": ["market", "future-plans", "experimental"],
         "status": "ready",
+        "branch_ladder": [
+            {"name": "foundation-core", "grade": "0.1", "purpose": "preserve and stabilize the current marketplace baseline"},
+            {"name": "foundation-extensions", "grade": "0.2", "purpose": "add reusable modules, abstractions, and shared metadata"},
+            {"name": "build-plan-variants", "grade": "0.3", "purpose": "define the source and plan variation layer for future product growth"},
+            {"name": "build-model-grade", "grade": "0.4", "purpose": "introduce version-grade numbering and build maturity tracking"},
+            {"name": "build-experimental", "grade": "0.5", "purpose": "test new product ideas without destabilizing the foundation"}
+        ],
+        "model_version_grade": {
+            "current": "0.4",
+            "target": "1.0",
+            "scale": ["0.1", "0.2", "0.3", "0.4", "0.5", "1.0"],
+            "description": "lightweight maturity tracking for foundation and expansion work"
+        },
         "adaptation_abilities": [
             "market_pressure_response",
             "flow_scaling",
