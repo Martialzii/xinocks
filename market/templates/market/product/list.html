@@ -4,6 +4,18 @@
 <h1>Xinocks Marketplace</h1>
 <p>Browse available products and upgrade to premium access.</p>
 
+<section aria-labelledby="market-statistics-heading">
+    <h2 id="market-statistics-heading">Market pulse</h2>
+    <ul>
+        <li>{{ market_statistics.available_products }} available products</li>
+        <li>{{ market_statistics.categories }} active categories</li>
+        <li>{{ market_statistics.inventory_units }} units in stock</li>
+        {% if market_statistics.average_price is not None %}
+            <li>${{ market_statistics.average_price }} average price</li>
+        {% endif %}
+    </ul>
+</section>
+
 {% if categories %}
     <h2>Categories</h2>
     <ul>

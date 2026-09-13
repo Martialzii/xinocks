@@ -7,6 +7,7 @@ app_name = 'market'
 
 urlpatterns = [
     path('', views.product_list, name='product_list'),
+    path('api/statistics/', views.market_statistics, name='market_statistics'),
     path('<int:id>/<slug:slug>/', views.product_detail, name='product_detail'),
     path('subscribe/', views.subscription_checkout, name='subscription_checkout'),
     path('subscribe/success/', views.payment_success, name='payment_success'),

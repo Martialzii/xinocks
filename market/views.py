@@ -11,10 +11,25 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import login
 from django.contrib.auth.models import User
+from django.db.models import Avg, Count, Sum
 from django.urls import reverse
 from django.views.decorators.csrf import csrf_exempt
 
 from .models import Category, Product, SubscriptionPlan, UserProfile
+
+
+def build_market_statistics():
+    available_products = Product.objects.filter(available=True)
+    summary = available_products.aggregate(
+        average_price=Avg('price'),
+        inventory_units=Sum('stock'),
+    )
+    return {
+        'available_products': available_products.count(),
+        'categories': Category.objects.filter(products__available=True).distinct().count(),
+        'average_price': summary['average_price'],
+        'inventory_units': summary['inventory_units'] or 0,
+    }
 
 
 def product_list(request):
@@ -22,8 +37,19 @@ def product_list(request):
     products = Product.objects.filter(available=True)
     return render(request, 'market/product/list.html', {
         'categories': categories,
-        'products': products
+        'products': products,
+        'market_statistics': build_market_statistics(),
     })
+
+
+def market_statistics(request):
+    statistics = build_market_statistics()
+    statistics['average_price'] = (
+        str(statistics['average_price'])
+        if statistics['average_price'] is not None
+        else None
+    )
+    return JsonResponse(statistics)
 
 
 def product_detail(request, id, slug):
