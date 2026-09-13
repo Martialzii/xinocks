@@ -24,7 +24,63 @@ def build_health_payload():
     }
 
 
+def build_branch_grade_matrix():
+    return {
+        "current": "0.4",
+        "next_target": "0.5",
+        "grade_map": {
+            "foundation-core": "0.1",
+            "foundation-extensions": "0.2",
+            "build-plan-variants": "0.3",
+            "build-model-grade": "0.4",
+            "build-experimental": "0.5",
+            "production-ready": "1.0"
+        },
+        "next_step": {
+            "branch": "build-experimental",
+            "grade": "0.5",
+            "focus": ["feature experiments", "modular expansion", "prototype validation"]
+        }
+    }
+
+
+def build_next_target_payload():
+    return {
+        "branch": "build-experimental",
+        "grade": "0.5",
+        "workstreams": [
+            {
+                "name": "market-foundation",
+                "status": "protected",
+                "scope": "preserve the current storefront and subscription flow"
+            },
+            {
+                "name": "plan-variations",
+                "status": "ready",
+                "scope": "define reusable source and plan variation boundaries"
+            },
+            {
+                "name": "build-metadata",
+                "status": "active",
+                "scope": "expose branch, grade, and readiness information"
+            },
+            {
+                "name": "experimental-builds",
+                "status": "gated",
+                "scope": "validate prototypes without changing the foundation"
+            }
+        ],
+        "acceptance_checks": [
+            "market tests remain green",
+            "plan variants remain available through the API",
+            "experimental work stays outside the live storefront"
+        ]
+    }
+
+
 def build_branch_plan_payload():
+    branch_grade_matrix = build_branch_grade_matrix()
+    next_target = build_next_target_payload()
     return {
         "concept": "market-and-future-plan-variations",
         "sources": ["market", "future-plans", "experimental"],
@@ -37,11 +93,13 @@ def build_branch_plan_payload():
             {"name": "build-experimental", "grade": "0.5", "purpose": "test new product ideas without destabilizing the foundation"}
         ],
         "model_version_grade": {
-            "current": "0.4",
-            "target": "1.0",
+            "current": branch_grade_matrix["current"],
+            "target": branch_grade_matrix["next_target"],
             "scale": ["0.1", "0.2", "0.3", "0.4", "0.5", "1.0"],
             "description": "lightweight maturity tracking for foundation and expansion work"
         },
+        "branch_grade_matrix": branch_grade_matrix,
+        "next_build_target": next_target,
         "adaptation_abilities": [
             "market_pressure_response",
             "flow_scaling",

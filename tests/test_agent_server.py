@@ -1,6 +1,11 @@
 import unittest
 
-from agent_server import build_branch_plan_payload, build_health_payload
+from agent_server import (
+    build_branch_grade_matrix,
+    build_branch_plan_payload,
+    build_health_payload,
+    build_next_target_payload,
+)
 
 
 class AgentServerTests(unittest.TestCase):
@@ -36,6 +41,28 @@ class AgentServerTests(unittest.TestCase):
         self.assertEqual(payload["model_version_grade"]["current"], "0.4")
         self.assertEqual(payload["branch_ladder"][0]["name"], "foundation-core")
         self.assertEqual(payload["branch_ladder"][3]["name"], "build-model-grade")
+
+    def test_branch_grade_matrix_tracks_next_build_target(self):
+        matrix = build_branch_grade_matrix()
+        self.assertEqual(matrix["current"], "0.4")
+        self.assertEqual(matrix["next_target"], "0.5")
+        self.assertIn("foundation-core", matrix["grade_map"])
+        self.assertEqual(matrix["grade_map"]["build-model-grade"], "0.4")
+        self.assertIn("build-experimental", matrix["grade_map"])
+
+    def test_next_build_target_protects_foundation_and_gates_experiments(self):
+        target = build_next_target_payload()
+        self.assertEqual(target["branch"], "build-experimental")
+        self.assertEqual(target["grade"], "0.5")
+        workstreams = {item["name"]: item for item in target["workstreams"]}
+        self.assertEqual(workstreams["market-foundation"]["status"], "protected")
+        self.assertEqual(workstreams["experimental-builds"]["status"], "gated")
+        self.assertIn("market tests remain green", target["acceptance_checks"])
+
+    def test_branch_plan_payload_exposes_next_build_target(self):
+        payload = build_branch_plan_payload()
+        self.assertEqual(payload["next_build_target"]["grade"], "0.5")
+        self.assertEqual(payload["next_build_target"]["branch"], "build-experimental")
 
 
 if __name__ == "__main__":

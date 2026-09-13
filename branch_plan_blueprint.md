@@ -50,6 +50,16 @@ Use a lightweight grade number to track maturity and expansion readiness across 
 ### Rule
 No functional change to the current storefront is required in this stage. This work is branch-scaffolding and foundational expansion planning only.
 
+### Grade 0.5 Build Target
+The next build target is `build-experimental` at grade `0.5`. It is organized into four protected workstreams:
+
+- Market foundation: preserve the current storefront and subscription flow.
+- Plan variations: define reusable source and plan variation boundaries.
+- Build metadata: expose branch, grade, and readiness information.
+- Experimental builds: validate prototypes without changing the foundation.
+
+The target is accepted when market tests remain green, plan variants remain available through the API, and experimental work stays outside the live storefront.
+
 ## Repo Work Target: Build Foundation Projects
 This branch should act as a foundation for future build-oriented repo work by organizing the current marketplace into reusable building blocks.
 
