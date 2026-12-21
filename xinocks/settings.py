@@ -11,8 +11,8 @@ env = environ.Env()
 environ.Env.read_env(BASE_DIR / '.env')
 
 SECRET_KEY = env('SECRET_KEY')
-DEBUG = True
-ALLOWED_HOSTS = []
+DEBUG = env.bool('DEBUG', default=False)
+ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=['localhost', '127.0.0.1'])
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -71,6 +71,18 @@ PAYPAL_CLIENT_ID = env('PAYPAL_CLIENT_ID', default='')
 PAYPAL_CLIENT_SECRET = env('PAYPAL_CLIENT_SECRET', default='')
 PAYPAL_API_BASE_URL = env('PAYPAL_API_BASE_URL', default='https://api-m.sandbox.paypal.com')
 
-LOGIN_URL = 'login'
+LOGIN_URL = 'market:login'
 LOGIN_REDIRECT_URL = 'market:product_list'
 LOGOUT_REDIRECT_URL = 'market:product_list'
+
+# --- M-Pesa (Daraja). Values come from .env, never from code. ---
+MPESA_ENV = env('MPESA_ENV', default='sandbox')  # 'sandbox' or 'production'
+MPESA_CONSUMER_KEY = env('MPESA_CONSUMER_KEY', default='')
+MPESA_CONSUMER_SECRET = env('MPESA_CONSUMER_SECRET', default='')
+MPESA_SHORTCODE = env('MPESA_SHORTCODE', default='174379')
+MPESA_PASSKEY = env('MPESA_PASSKEY', default='')
+MPESA_PRICE_KES = env.int('MPESA_PRICE_KES', default=100)
+# Random string that is part of the callback URL, so only Safaricom (who is given the URL) can call it.
+MPESA_CALLBACK_TOKEN = env('MPESA_CALLBACK_TOKEN', default='')
+# Public HTTPS base URL that Safaricom can reach (for local testing use an ngrok URL).
+MPESA_CALLBACK_BASE_URL = env('MPESA_CALLBACK_BASE_URL', default='')
