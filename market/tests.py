@@ -165,3 +165,29 @@ class CreatePaypalOrderTests(TestCase):
         data = self.client.post(reverse('market:create_paypal_order')).json()
         self.assertEqual(data['verified_price'], '12.50')
         self.assertEqual(data['payee_email'], settings.PAYPAL_RECEIVER_EMAIL)
+
+
+@override_settings(**MPESA)
+class PagesTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(username='u', password='x')
+
+    def test_subscribe_page_has_mpesa_form_and_server_price(self):
+        self.client.force_login(self.user)
+        html = self.client.get(reverse('market:subscription_checkout')).content.decode()
+        self.assertIn(reverse('market:mpesa_pay'), html)
+        self.assertIn('name="phone"', html)
+        self.assertIn('csrfmiddlewaretoken', html)
+        self.assertIn('KES 100', html)
+        self.assertNotIn('paypal', html.lower())
+
+    def test_subscribe_requires_login(self):
+        r = self.client.get(reverse('market:subscription_checkout'))
+        self.assertEqual(r.status_code, 302)
+        self.assertIn('/login/', r['Location'])
+
+    def test_success_page_text_follows_real_status(self):
+        self.client.force_login(self.user)
+        self.assertIn('not confirmed', self.client.get(reverse('market:payment_success')).content.decode())
+        UserProfile.objects.create(user=self.user, is_premium=True)
+        self.assertIn('now active', self.client.get(reverse('market:payment_success')).content.decode())

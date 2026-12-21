@@ -2,30 +2,49 @@
 
 {% block content %}
 <h1>Premium Access</h1>
-<p>Unlock premium content for ${{ plan.price }} per month.</p>
-<p>Receiver email: {{ paypal_email }}</p>
-<p>Sandbox mode: {{ sandbox_mode }}</p>
+<p>Unlock premium content for <strong>KES {{ price_kes }}</strong>.</p>
 
-<div id="paypal-button-container"></div>
+<form id="pay-form" method="post" action="{% url 'market:mpesa_pay' %}">
+    {% csrf_token %}
+    <label for="phone">M-Pesa phone number</label><br>
+    <input id="phone" name="phone" type="tel" placeholder="07XXXXXXXX" required>
+    <button id="pay-btn" type="submit">Pay with M-Pesa</button>
+</form>
+<p id="pay-msg" role="status"></p>
 
-<script src="https://www.paypal.com/sdk/js?client-id={{ paypal_client_id|default:'sb' }}&currency=USD"></script>
 <script>
-    if (window.paypal) {
-        window.paypal.Buttons({
-            createOrder: function() {
-                return fetch('{% url "market:create_paypal_order" %}', {
-                    method: 'POST',
-                    headers: {'X-Requested-With': 'XMLHttpRequest'}
-                }).then(function(res) {
-                    return res.json();
-                }).then(function(data) {
-                    return data.order_id || 'demo-order';
-                });
-            },
-            onApprove: function() {
-                window.location.href = '{% url "market:payment_success" %}';
-            }
-        }).render('#paypal-button-container');
+(function () {
+    var form = document.getElementById('pay-form');
+    var btn = document.getElementById('pay-btn');
+    var msg = document.getElementById('pay-msg');
+    var statusUrl = '{% url "market:payment_status" 0 %}'.replace(/0\/$/, '');
+    var successUrl = '{% url "market:payment_success" %}';
+
+    function poll(id, tries) {
+        if (tries > 40) {
+            msg.textContent = 'Still waiting. If you paid, refresh this page in a minute.';
+            btn.disabled = false;
+            return;
+        }
+        fetch(statusUrl + id + '/').then(function (r) { return r.json(); }).then(function (d) {
+            if (d.status === 'success') { window.location.href = successUrl; }
+            else if (d.status === 'failed') { msg.textContent = 'Payment was not completed. You can try again.'; btn.disabled = false; }
+            else { setTimeout(function () { poll(id, tries + 1); }, 3000); }
+        }).catch(function () { setTimeout(function () { poll(id, tries + 1); }, 3000); });
     }
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        btn.disabled = true;
+        msg.textContent = 'Sending request... check your phone and enter your M-Pesa PIN.';
+        fetch(form.action, { method: 'POST', body: new FormData(form) })
+            .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+            .then(function (res) {
+                if (!res.ok) { msg.textContent = res.d.error || 'Something went wrong.'; btn.disabled = false; return; }
+                poll(res.d.payment_id, 0);
+            })
+            .catch(function () { msg.textContent = 'Network error, try again.'; btn.disabled = false; });
+    });
+})();
 </script>
 {% endblock %}

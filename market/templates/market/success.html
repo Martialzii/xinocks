@@ -1,7 +1,12 @@
 {% extends 'market/base.html' %}
 
 {% block content %}
+{% if is_premium %}
 <h1>Payment successful</h1>
 <p>Your premium access is now active.</p>
+{% else %}
+<h1>Thanks</h1>
+<p>We have not confirmed a payment for your account yet. If you just paid, wait a minute and refresh this page.</p>
+{% endif %}
 <a href="{% url 'market:product_list' %}">Continue shopping</a>
 {% endblock %}
