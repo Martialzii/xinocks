@@ -41,18 +41,17 @@ def product_detail(request, id, slug):
 @login_required
 def subscription_checkout(request):
     plan = SubscriptionPlan.objects.first() or SubscriptionPlan.objects.create()
-    context = {
+    return render(request, 'market/subscribe.html', {
         'plan': plan,
-        'paypal_email': settings.PAYPAL_RECEIVER_EMAIL,
-        'sandbox_mode': settings.PAYPAL_TEST_MODE,
-        'paypal_client_id': settings.PAYPAL_CLIENT_ID or 'sb',
-    }
-    return render(request, 'market/subscribe.html', context)
+        'price_kes': settings.MPESA_PRICE_KES,
+    })
 
 
 def payment_success(request):
     """Display-only page. It never grants premium: only a verified M-Pesa callback does (see mpesa_callback)."""
-    return render(request, 'market/success.html')
+    is_premium = request.user.is_authenticated and UserProfile.objects.filter(
+        user=request.user, is_premium=True).exists()
+    return render(request, 'market/success.html', {'is_premium': is_premium})
 
 
 @csrf_exempt
