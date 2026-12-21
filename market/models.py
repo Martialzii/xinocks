@@ -55,3 +55,22 @@ class UserProfile(models.Model):
 
     def __str__(self):
         return self.user.username
+
+
+class Payment(models.Model):
+    """One M-Pesa STK Push attempt. Premium is granted only from a verified, successful Payment."""
+    PENDING, SUCCESS, FAILED = 'pending', 'success', 'failed'
+    STATUS_CHOICES = [(PENDING, 'Pending'), (SUCCESS, 'Success'), (FAILED, 'Failed')]
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='payments')
+    phone = models.CharField(max_length=12)
+    amount = models.PositiveIntegerField(help_text='Amount in KES, fixed by the server at creation')
+    checkout_request_id = models.CharField(max_length=100, unique=True)
+    merchant_request_id = models.CharField(max_length=100, blank=True)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=PENDING)
+    mpesa_receipt = models.CharField(max_length=40, blank=True)
+    result_desc = models.CharField(max_length=255, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.user} {self.amount} KES {self.status}"
