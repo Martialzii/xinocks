@@ -86,3 +86,5 @@ MPESA_PRICE_KES = env.int('MPESA_PRICE_KES', default=100)
 MPESA_CALLBACK_TOKEN = env('MPESA_CALLBACK_TOKEN', default='')
 # Public HTTPS base URL that Safaricom can reach (for local testing use an ngrok URL).
 MPESA_CALLBACK_BASE_URL = env('MPESA_CALLBACK_BASE_URL', default='')
+
+CSRF_TRUSTED_ORIGINS = env.list('CSRF_TRUSTED_ORIGINS', default=[])
